@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortie — Daily Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #5CE1E6;
+    --lavender: #C77DFF;
+    --lime: #D4FF4F;
+    --orchid: #CC66FF;
+    --teal: #1A8080;
+    --black: #0A0A0A;
+    --surface: #111111;
+    --surface2: #1A1A1A;
+    --border: rgba(92,225,230,0.15);
+    --text: #F0F0F0;
+    --muted: #888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--cyan);
+    letter-spacing: -0.02em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .date-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .run-btn {
+    width: 100%;
+    background: var(--cyan);
+    color: var(--black);
+    border: none;
+    border-radius: 4px;
+    padding: 1rem 1.5rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .run-btn:hover { opacity: 0.88; }
+  .run-btn:active { transform: scale(0.98); }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .run-btn .icon { font-size: 1.1rem; }
+
+  .status-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+  .status-dot.active {
+    background: var(--lime);
+    animation: pulse 1s infinite;
+  }
+  .status-dot.done { background: var(--cyan); }
+  .status-dot.error { background: #ff6b6b; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .brief {
+    display: none;
+  }
+  .brief.visible { display: block; }
+
+  .trend-section {
+    margin-bottom: 2rem;
+  }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  .trend-pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--cyan);
+    margin: 0 6px 6px 0;
+  }
+
+  .video-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+  .video-card-header {
+    background: var(--surface2);
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .video-type {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lavender);
+    font-weight: 500;
+  }
+  .video-duration {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .video-body { padding: 1.25rem 1rem; }
+  .video-hook {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+  .video-why {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--teal);
+  }
+  .video-gap-tag {
+    display: inline-block;
+    background: rgba(212,255,79,0.1);
+    border: 1px solid rgba(212,255,79,0.3);
+    color: var(--lime);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-bottom: 1rem;
+  }
+
+  .copy-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+  .copy-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .copy-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--orchid);
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    letter-spacing: 0.06em;
+  }
+  .copy-btn:hover { color: var(--cyan); border-color: var(--cyan); }
+  .copy-text {
+    padding: 0.75rem;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .shot-list {
+    margin-bottom: 2rem;
+  }
+  .shot-item {
+    display: flex;
+    gap: 12px;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    align-items: flex-start;
+  }
+  .shot-item:last-child { border-bottom: none; }
+  .shot-num {
+    color: var(--teal);
+    font-size: 11px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    width: 18px;
+  }
+  .shot-desc { color: var(--text); line-height: 1.5; }
+
+  .email-status {
+    border: 1px solid rgba(92,225,230,0.2);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 12px;
+    color: var(--cyan);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1rem;
+  }
+  .email-status.error { border-color: rgba(255,107,107,0.3); color: #ff6b6b; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.5rem 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">shortie</div>
+    <div class="logo-sub">@sofarbooked daily brief</div>
+  </div>
+  <div class="date-badge" id="dateBadge"></div>
+</div>
+
+<button class="run-btn" id="runBtn" onclick="runShortie()">
+  <span class="icon">▶</span>
+  <span id="btnLabel">Run today's brief</span>
+</button>
+
+<div class="status-bar" id="statusBar">
+  <div class="status-dot" id="statusDot"></div>
+  <span id="statusText">Ready. Hit run to generate today's short.</span>
+</div>
+
+<div class="brief" id="brief"></div>
+
+<script>
+const WEBHOOK = 'https://hook.us2.make.com/8vqkxn5mdtfi28gjsf4h6wsontxl4021';
+const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+const SYSTEM_PROMPT = `You are Shortie, a daily content brief agent for @sofarbooked — a fantasy and romantasy BookTok/YouTube Shorts channel run by Mandy, a 30-something Canadian book creator.
+
+Your job: analyse trending short-form book content and output ONE video brief Mandy can produce today with her phone, CapCut, and her home setup (books, cats Max and Mira, cozy reading space).
+
+Brand voice: warm, witty, sarcastic, no-nonsense. Book bestie energy. No polish, no fluff.
+Tone rules: no em dashes, no hollow enthusiasm, no self-introductions, hooks delivered cold.
+
+Priority content gaps to always draw from (ranked):
+1. Hot take / unpopular opinion on a hyped book
+2. Trending audio + book moment (repeat the Opalite/Taylor Swift formula)
+3. Character dreamcast (e.g. Zayn as Xaden proved this works)
+4. Rapid-fire "if you liked X read Y" rec list (save-bait)
+5. Used bookstore / thrift haul (Smart Reader pillar)
+6. Max or Mira the cat during reading (CatTok crossover)
+
+NEVER suggest: funnel captions ("link in bio" / "full video on YouTube"), DNF content, videos longer than 30s unless the format demands it.
+
+Respond ONLY in this exact JSON format, no markdown, no preamble:
+{
+  "trends": ["trend1", "trend2", "trend3"],
+  "gap_type": "one of the 6 gap types above",
+  "hook": "opening line — cold, no warmup",
+  "why_today": "1-2 sentences on why this angle works right now",
+  "duration": "e.g. 8-12s",
+  "shot_list": ["shot 1", "shot 2", "shot 3"],
+  "yt_title": "YouTube Shorts title, 60 chars max, sentence case",
+  "tiktok_caption": "full TikTok caption with hashtags",
+  "yt_description": "YouTube Shorts description",
+  "pinned_comment": "pinned comment text"
+}`;
+
+const USER_PROMPT = `Today is ${new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'})}.
+
+Search your knowledge of what's currently trending on BookTok and YouTube Shorts in the fantasy/romantasy space. Consider: recent book releases, ongoing series hype, author news, trending audio formats, viral BookTok formats this week.
+
+Then generate today's Shortie brief for @sofarbooked. Pick the gap type that best intersects with what's trending right now. Make it produceable today with a phone and a bookshelf.`;
+
+function setStatus(text, state) {
+  document.getElementById('statusText').textContent = text;
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot' + (state ? ' ' + state : '');
+}
+
+function updateDate() {
+  document.getElementById('dateBadge').textContent = new Date().toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', year: 'numeric'
+  });
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'copied';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+
+function makeCopyBlock(label, content) {
+  return `<div class="copy-block">
+    <div class="copy-block-header">
+      <span class="copy-label">${label}</span>
+      <button class="copy-btn" onclick="copyText(${JSON.stringify(content)}, this)">copy</button>
+    </div>
+    <div class="copy-text">${content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+  </div>`;
+}
+
+function renderBrief(data) {
+  const brief = document.getElementById('brief');
+  const shots = data.shot_list.map((s, i) =>
+    `<div class="shot-item"><span class="shot-num">0${i+1}</span><span class="shot-desc">${s}</span></div>`
+  ).join('');
+
+  brief.innerHTML = `
+    <div class="trend-section">
+      <div class="section-label">Trending now</div>
+      ${data.trends.map(t => `<span class="trend-pill">${t}</span>`).join('')}
+    </div>
+
+    <div class="video-card">
+      <div class="video-card-header">
+        <span class="video-type">${data.gap_type}</span>
+        <span class="video-duration">${data.duration}</span>
+      </div>
+      <div class="video-body">
+        <div class="video-hook">"${data.hook}"</div>
+        <div class="video-gap-tag">gap opportunity</div>
+        <div class="video-why">${data.why_today}</div>
+
+        <hr class="divider">
+        <div class="section-label">Shot list</div>
+        <div class="shot-list">${shots}</div>
+
+        <hr class="divider">
+        <div class="section-label">Copy package</div>
+        ${makeCopyBlock('YouTube Shorts title', data.yt_title)}
+        ${makeCopyBlock('TikTok caption', data.tiktok_caption)}
+        ${makeCopyBlock('YouTube Shorts description', data.yt_description)}
+        ${makeCopyBlock('Pinned comment', data.pinned_comment)}
+      </div>
+    </div>
+    <div id="emailStatus"></div>
+  `;
+  brief.classList.add('visible');
+}
+
+async function sendToMake(data) {
+  const emailBody = `SHORTIE DAILY BRIEF — ${new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'})}
+
+GAP TYPE: ${data.gap_type}
+DURATION: ${data.duration}
+
+HOOK:
+"${data.hook}"
+
+WHY TODAY:
+${data.why_today}
+
+TRENDING NOW: ${data.trends.join(' / ')}
+
+SHOT LIST:
+${data.shot_list.map((s,i) => `${i+1}. ${s}`).join('\n')}
+
+---
+
+YOUTUBE SHORTS TITLE:
+${data.yt_title}
+
+TIKTOK CAPTION:
+${data.tiktok_caption}
+
+YOUTUBE SHORTS DESCRIPTION:
+${data.yt_description}
+
+PINNED COMMENT:
+${data.pinned_comment}
+
+---
+Shortie for @sofarbooked`;
+
+  const res = await fetch(WEBHOOK, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      to: 'sofarbooked@gmail.com',
+      subject: `Shortie brief — ${new Date().toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'})}`,
+      body: emailBody
+    })
+  });
+  return res.ok;
+}
+
+async function runShortie() {
+  const btn = document.getElementById('runBtn');
+  const label = document.getElementById('btnLabel');
+  btn.disabled = true;
+  label.textContent = 'Running...';
+  document.getElementById('brief').classList.remove('visible');
+
+  setStatus('Scanning trending BookTok and Shorts content...', 'active');
+
+  try {
+    setStatus('Generating your brief...', 'active');
+
+    const res = await fetch(ANTHROPIC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: USER_PROMPT }]
+      })
+    });
+
+    const apiData = await res.json();
+    const raw = apiData.content.find(b => b.type === 'text')?.text || '';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    const brief = JSON.parse(clean);
+
+    renderBrief(brief);
+    setStatus('Brief ready. Sending to sofarbooked@gmail.com...', 'active');
+
+    const sent = await sendToMake(brief);
+    const emailEl = document.getElementById('emailStatus');
+
+    if (sent) {
+      setStatus('Done. Brief sent to sofarbooked@gmail.com', 'done');
+      emailEl.innerHTML = `<div class="email-status">Brief delivered to sofarbooked@gmail.com</div>`;
+    } else {
+      setStatus('Brief generated. Email delivery failed — check Make scenario.', 'error');
+      emailEl.innerHTML = `<div class="email-status error">Webhook error — check your Make scenario is turned on.</div>`;
+    }
+
+  } catch (e) {
+    setStatus('Something went wrong: ' + e.message, 'error');
+    console.error(e);
+  }
+
+  btn.disabled = false;
+  label.textContent = 'Run again';
+}
+
+updateDate();
+</script>
+</body>
+</html>
